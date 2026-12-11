@@ -1,6 +1,6 @@
 # Citations redux
 
-This is an up-to-date, LLM-free[^LLM] fork of the no-longer maintained [obsidian-citation-plugin-redux](https://github.com/hans/obsidian-citation-plugin):
+This is an up-to-date, LLM-free[^LLM] fork of the no-longer maintained [obsidian-citation-plugin](https://github.com/hans/obsidian-citation-plugin):
 An [Obsidian](https://obsidian.md) plugin which integrates your academic reference manager with the Obsidian editing experience.
 
 [^LLM]: Unfortunately, I cannot guarantee the sanctity of upstream dependencies.
