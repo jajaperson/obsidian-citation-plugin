@@ -1,8 +1,7 @@
-# obsidian-citation-plugin
+# obsidian-citation-plugin-redux
 
-This plugin for [Obsidian](https://obsidian.md) integrates your academic reference manager with the Obsidian editing experience.
-
-![](screenshot.png)
+This is an up-to-date, LLM-free fork of the no-longer maintained [obsidian-citation-plugin-redux](https://github.com/hans/obsidian-citation-plugin):
+An [Obsidian](https://obsidian.md) plugin which integrates your academic reference manager with the Obsidian editing experience.
 
 The plugin supports reading bibliographies in [BibTeX / BibLaTeX `.bib` format][4] and [CSL-JSON format][1].
 
@@ -30,6 +29,7 @@ The plugin offers four simple features at the moment:
 4. **Insert Markdown citation** (no hotkey by default): insert a [Pandoc-style citation][3] for a particular reference. (The exact format of the citation can be configured in the plugin settings.)
 
 ### Templates
+
 You can set up your own template for both the title and content of literature notes. The following variables can be used:
 
 ```
@@ -50,7 +50,9 @@ You can set up your own template for both the title and content of literature no
 * {{year}}
 * {{zoteroSelectURI}}
 ```
+
 For example, your literature note title template can simply be `@{{citekey}}` and the content template can look like:
+
 ```
 ---
 title: {{title}}
@@ -70,6 +72,7 @@ MIT License.
 - [raineszm](https://github.com/raineszm)
 - [Luke Murray](https://lukesmurray.com/)
 - [valmaev](https://github.com/valmaev)
+- [James Jensen](https://jaj.sh)
 
 [1]: https://github.com/citation-style-language/schema#csl-json-schema
 [2]: https://retorque.re/zotero-better-bibtex/

@@ -7,4 +7,6 @@ node_modules
 
 # build
 main.js
-*.js.map
+citations.worker.js
+
+data.json
