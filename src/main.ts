@@ -294,22 +294,14 @@ export default class CitationPlugin extends Plugin {
 		let file: TAbstractFile | undefined =
 			this.app.vault.getAbstractFileByPath(normalizedPath) || undefined;
 		if (file == null) {
-			// First try a case-insensitive lookup.
-			const matches = this.app.vault
-				.getMarkdownFiles()
-				.filter((f) => f.path.toLowerCase() == normalizedPath.toLowerCase());
-			if (matches.length > 0) {
-				file = matches[0];
-			} else {
-				try {
-					file = await this.app.vault.create(
-						path,
-						await this.getInitialContentForCitekey(citekey),
-					);
-				} catch (exc) {
-					this.literatureNoteErrorNotifier.show();
-					throw exc;
-				}
+			try {
+				file = await this.app.vault.create(
+					path,
+					await this.getInitialContentForCitekey(citekey),
+				);
+			} catch (exc) {
+				this.literatureNoteErrorNotifier.show();
+				throw exc;
 			}
 		}
 
