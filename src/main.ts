@@ -1,5 +1,4 @@
 import {
-	FileSystemAdapter,
 	MarkdownView,
 	Editor,
 	normalizePath,
@@ -7,8 +6,6 @@ import {
 	TAbstractFile,
 	TFile,
 } from "obsidian";
-import * as path from "path";
-import * as chokidar from "chokidar";
 import CitationsWorker from "./citations.worker.js?w";
 
 import {
@@ -90,7 +87,7 @@ export default class CitationPlugin extends Plugin {
 
 	async onload() {
 		await this.loadSettings();
-		await this.init();
+		this.app.workspace.onLayoutReady(async () => await this.init());
 	}
 
 	async init(): Promise<void> {
@@ -98,28 +95,14 @@ export default class CitationPlugin extends Plugin {
 		await this.loadLibrary();
 
 		// Set up a watcher to refresh whenever the export is updated
-		try {
-			// Wait until files are finished being written before going ahead with
-			// the refresh -- here, we request that `change` events be accumulated
-			// until nothing shows up for 500 ms
-			// TODO magic number
-			const watchOptions = {
-				awaitWriteFinish: {
-					stabilityThreshold: 500,
-				},
-			};
-
-			chokidar
-				.watch(
-					this.resolveLibraryPath(this.settings.citationExportPath),
-					watchOptions,
-				)
-				.on("change", () => {
-					void this.loadLibrary();
-				});
-		} catch {
-			this.loadErrorNotifier.show();
-		}
+		this.app.vault.on("modify", async (file) => {
+			if (
+				normalizePath(file.path) ===
+				normalizePath(this.settings.citationExportPath)
+			) {
+				await this.loadLibrary();
+			}
+		});
 
 		this.addCommand({
 			id: "open-literature-note",
@@ -168,50 +151,29 @@ export default class CitationPlugin extends Plugin {
 		this.addSettingTab(new CitationSettingTab(this.app, this));
 	}
 
-	/**
-	 * Resolve a provided library path, allowing for relative paths rooted at
-	 * the vault directory.
-	 */
-	resolveLibraryPath(rawPath: string): string {
-		const vaultRoot =
-			this.app.vault.adapter instanceof FileSystemAdapter
-				? this.app.vault.adapter.getBasePath()
-				: "/";
-		return path.resolve(vaultRoot, rawPath);
-	}
-
 	async loadLiteratureNoteTemplateString(): Promise<string> {
-		if (!this.settings.literatureNoteTemplateFile) return DEFAULT_TEMPLATE;
+		if (!this.settings.literatureNoteTemplatePath) return DEFAULT_TEMPLATE;
 
-		const filePath = this.resolveLibraryPath(
-			this.settings.literatureNoteTemplateFile,
+		const templateFile = this.app.vault.getFileByPath(
+			normalizePath(this.settings.literatureNoteTemplatePath),
 		);
-		const buffer = await FileSystemAdapter.readLocalFile(filePath);
-		this.loadErrorNotifier.hide();
-		const dataView = new DataView(buffer);
-		const decoder = new TextDecoder("utf8");
-		const value = decoder.decode(dataView);
-		return value;
+
+		if (templateFile == null) return DEFAULT_TEMPLATE;
+
+		return await this.app.vault.cachedRead(templateFile);
 	}
 
 	async loadLibrary(): Promise<Library | void> {
 		console.debug("Citation plugin: Reloading library");
-
-		const filePath = this.resolveLibraryPath(this.settings.citationExportPath);
 
 		// Unload current library.
 		this.events.trigger("library-load-start");
 		this.library = undefined;
 
 		try {
-			const buffer = await FileSystemAdapter.readLocalFile(filePath);
+			const value = await this.app.vault.cachedRead(this.citationExportFile);
 			// If there is a remaining error message, hide it
 			this.loadErrorNotifier.hide();
-
-			// Decode file as UTF-8.
-			const dataView = new DataView(buffer);
-			const decoder = new TextDecoder("utf8");
-			const value = decoder.decode(dataView);
 
 			let entries: Entries = {};
 
@@ -254,6 +216,19 @@ export default class CitationPlugin extends Plugin {
 		}
 	}
 
+	get citationExportFile(): TFile {
+		const file = this.app.vault.getFileByPath(
+			normalizePath(this.settings.citationExportPath),
+		);
+		if (file == null) {
+			throw new Error(
+				`Could not find file at ${this.settings.citationExportPath}`,
+			);
+		} else {
+			return file;
+		}
+	}
+
 	/**
 	 * Returns true iff the library is currently being loaded on the worker thread.
 	 */
@@ -291,8 +266,7 @@ export default class CitationPlugin extends Plugin {
 
 	getPathForCitekey(citekey: string): string {
 		const title = this.getTitleForCitekey(citekey);
-		// TODO escape note title
-		return path.join(this.settings.literatureNoteFolder, `${title}.md`);
+		return normalizePath(`${this.settings.literatureNoteFolder}/${title}.md`);
 	}
 
 	async getInitialContentForCitekey(citekey: string): Promise<string> {

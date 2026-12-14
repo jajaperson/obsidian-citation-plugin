@@ -5,7 +5,7 @@ import CitationPlugin from "./main.js";
 export interface CitationsPluginSettings {
 	literatureNoteTitleTemplate: string;
 	literatureNoteFolder: string;
-	literatureNoteTemplateFile?: string;
+	literatureNoteTemplatePath?: string;
 	markdownCitationTemplate: string;
 	citationExportPath: string;
 	citationExportFormat: "csl-json" | "biblatex";
@@ -50,7 +50,7 @@ export class CitationSettingTab extends PluginSettingTab {
 			{
 				name: "Literature note template",
 				desc: "Location of the template for literature note template",
-				control: { type: "file", key: "literatureNoteTemplateFile" },
+				control: { type: "file", key: "literatureNoteTemplatePath" },
 			},
 			{
 				name: "Citation template",

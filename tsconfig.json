@@ -12,9 +12,9 @@
 		"skipLibCheck": true,
 		"forceConsistentCasingInFileNames": true,
 		"allowSyntheticDefaultImports": true,
-    "esModuleInterop": true,
+		"esModuleInterop": true,
 		"lib": ["ES2021", "DOM"],
-    "types": ["node", "./src/worker.d.ts"]
+		"types": ["node", "./src/worker.d.ts"]
 	},
 	"include": ["src/**/*.ts"]
 }

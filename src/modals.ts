@@ -68,7 +68,7 @@ class SearchModal extends FuzzySuggestModal<Entry> {
 			return [];
 		}
 
-		return Object.values(this.plugin.library!.entries);
+		return Object.values(this.plugin.library?.entries || {});
 	}
 
 	getItemText(item: Entry): string {
@@ -93,12 +93,12 @@ class SearchModal extends FuzzySuggestModal<Entry> {
 		this.plugin.openLiteratureNote(item.id, false).catch(console.error);
 	}
 
-	renderSuggestion({match, item}: FuzzyMatch<Entry>, el: HTMLElement): void {
+	renderSuggestion({ match, item }: FuzzyMatch<Entry>, el: HTMLElement): void {
 		const container = el.createDiv({ cls: "zoteroResult" });
 
 		const title = container.createSpan({ cls: "zoteroTitle" });
-    const titleString = String(item.title)
-    renderResults(title, titleString, match);
+		const titleString = String(item.title);
+		renderResults(title, titleString, match);
 
 		container.createSpan({ cls: "zoteroCitekey", text: item.id });
 
@@ -107,7 +107,12 @@ class SearchModal extends FuzzySuggestModal<Entry> {
 				? "zoteroAuthors"
 				: "zoteroAuthors zoteroAuthorsEmpty",
 		});
-    renderResults(author, String(item.authorString), match, -(titleString.length + 1))
+		renderResults(
+			author,
+			String(item.authorString),
+			match,
+			-(titleString.length + 1),
+		);
 	}
 
 	onInputKeydown(ev: KeyboardEvent) {
@@ -118,9 +123,7 @@ class SearchModal extends FuzzySuggestModal<Entry> {
 
 	onInputKeyup(ev: KeyboardEvent) {
 		if (ev.key == "Enter" || ev.key == "Tab") {
-			this.chooser.useSelectedItem(
-				ev,
-			);
+			this.chooser.useSelectedItem(ev);
 		}
 	}
 }
