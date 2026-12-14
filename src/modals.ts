@@ -5,6 +5,7 @@ import {
 	FuzzySuggestModal,
 	Notice,
 	renderMatches,
+	renderResults,
 	SearchMatches,
 	SearchMatchPart,
 } from "obsidian";
@@ -82,7 +83,7 @@ class SearchModal extends FuzzySuggestModal<Entry> {
 	}
 
 	getItemText(item: Entry): string {
-		return `${item.title} ${item.authorString} ${item.year}`;
+		return `${item.title || "Untitled"} ${item.authorString} ${item.year}`;
 	}
 
 	setLoading(loading: boolean): void {
@@ -105,69 +106,21 @@ class SearchModal extends FuzzySuggestModal<Entry> {
 		this.plugin.openLiteratureNote(item.id, false).catch(console.error);
 	}
 
-	renderSuggestion(match: FuzzyMatch<Entry>, el: HTMLElement): void {
-		el.empty();
-		const entry = match.item;
-		const entryTitle = entry.title || "";
-
+	renderSuggestion({match, item}: FuzzyMatch<Entry>, el: HTMLElement): void {
 		const container = el.createDiv({ cls: "zoteroResult" });
-		const titleEl = container.createSpan({
-			cls: "zoteroTitle",
+
+		const title = container.createSpan({ cls: "zoteroTitle" });
+    const titleString = String(item.title)
+    renderResults(title, titleString, match);
+
+		container.createSpan({ cls: "zoteroCitekey", text: item.id });
+
+		const author = container.createSpan({
+			cls: item.authorString
+				? "zoteroAuthors"
+				: "zoteroAuthors zoteroAuthorsEmpty",
 		});
-		container.createSpan({ cls: "zoteroCitekey", text: entry.id });
-
-		const authorsCls = entry.authorString
-			? "zoteroAuthors"
-			: "zoteroAuthors zoteroAuthorsEmpty";
-		const authorsEl = container.createSpan({
-			cls: authorsCls,
-		});
-
-		// Prepare to highlight string matches for each part of the search item.
-		// Compute offsets of each rendered element's content within the string
-		// returned by `getItemText`.
-		const allMatches = match.match.matches;
-		const authorStringOffset = 1 + entryTitle.length;
-
-		// Filter a match list to contain only the relevant matches for a given
-		// substring, and with match indices shifted relative to the start of that
-		// substring
-		const shiftMatches = (
-			matches: SearchMatches,
-			start: number,
-			end: number,
-		) => {
-			return matches
-				.map((match: SearchMatchPart) => {
-					const [matchStart, matchEnd] = match;
-					return [
-						matchStart - start,
-						Math.min(matchEnd - start, end),
-					] as SearchMatchPart;
-				})
-				.filter((match: SearchMatchPart) => {
-					const [matchStart] = match;
-					return matchStart >= 0;
-				});
-		};
-
-		// Now highlight matched strings within each element
-		renderMatches(
-			titleEl,
-			entryTitle,
-			shiftMatches(allMatches, 0, entryTitle.length),
-		);
-		if (entry.authorString) {
-			renderMatches(
-				authorsEl,
-				entry.authorString,
-				shiftMatches(
-					allMatches,
-					authorStringOffset,
-					authorStringOffset + entry.authorString.length,
-				),
-			);
-		}
+    renderResults(author, String(item.authorString), match, -(titleString.length + 1))
 	}
 
 	onInputKeydown(ev: KeyboardEvent) {
@@ -263,7 +216,6 @@ export class InsertCitationModal extends SearchModal {
 		this.setInstructions([
 			{ command: "↑↓", purpose: "to navigate" },
 			{ command: "↵", purpose: "to insert Markdown citation" },
-			{ command: "shift ↵", purpose: "to insert secondary Markdown citation" },
 			{ command: "esc", purpose: "to dismiss" },
 		]);
 	}
