@@ -34,10 +34,7 @@ export class Notifier {
 			const isDisappearing = changes.some((change) => {
 				const el = change.target as HTMLElement;
 				return (
-					change.type == "attributes" &&
-					// @ts-ignore: Not public API
-					// eslint-disable-next-line @typescript-eslint/no-unsafe-argument -- Not public API
-					el.hasClass(Notice.DISAPPEARING_CLASS)
+					change.type == "attributes" && el.hasClass(Notice.DISAPPEARING_CLASS)
 				);
 			});
 			if (isDisappearing) {

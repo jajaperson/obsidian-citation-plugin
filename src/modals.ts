@@ -4,21 +4,10 @@ import {
 	FuzzyMatch,
 	FuzzySuggestModal,
 	Notice,
-	renderMatches,
 	renderResults,
-	SearchMatches,
-	SearchMatchPart,
 } from "obsidian";
 import CitationPlugin from "./main.js";
 import { Entry } from "./types.js";
-
-// Stub some methods we know are there..
-interface FuzzySuggestModalExt<T> extends FuzzySuggestModal<T> {
-	chooser: ChooserExt;
-}
-interface ChooserExt {
-	useSelectedItem(evt: MouseEvent | KeyboardEvent): void;
-}
 
 class SearchModal extends FuzzySuggestModal<Entry> {
 	plugin: CitationPlugin;
@@ -96,8 +85,6 @@ class SearchModal extends FuzzySuggestModal<Entry> {
 			this.inputEl.disabled = false;
 			this.inputEl.focus();
 
-			// @ts-ignore: not exposed in API.
-			// eslint-disable-next-line @typescript-eslint/no-unsafe-call -- Not explosed API
 			this.updateSuggestions();
 		}
 	}
@@ -131,7 +118,7 @@ class SearchModal extends FuzzySuggestModal<Entry> {
 
 	onInputKeyup(ev: KeyboardEvent) {
 		if (ev.key == "Enter" || ev.key == "Tab") {
-			(this as unknown as FuzzySuggestModalExt<Entry>).chooser.useSelectedItem(
+			this.chooser.useSelectedItem(
 				ev,
 			);
 		}

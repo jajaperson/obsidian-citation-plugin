@@ -344,36 +344,34 @@ export default class CitationPlugin extends Plugin {
 	}
 
 	async openLiteratureNote(citekey: string, newPane: boolean): Promise<void> {
-		this.getOrCreateLiteratureNoteFile(citekey)
-			.then(async (file: TFile) => {
-				await this.app.workspace.getLeaf(newPane).openFile(file);
-			})
-			.catch(console.error);
+		try {
+			const file = await this.getOrCreateLiteratureNoteFile(citekey);
+			await this.app.workspace.getLeaf(newPane).openFile(file);
+		} catch (e) {
+			console.error(e);
+		}
 	}
 
 	async insertLiteratureNoteLink(citekey: string): Promise<void> {
-		this.getOrCreateLiteratureNoteFile(citekey)
-			.then((file: TFile) => {
-				// @ts-ignore: Not exposed API
-				// eslint-disable-next-line @typescript-eslint/no-unsafe-call -- Not exposed API
-				const useMarkdown = this.app.vault.getConfig(
-					"useMarkdownLinks",
-				) as boolean;
-				const title = this.getTitleForCitekey(citekey);
+		try {
+			const file = await this.getOrCreateLiteratureNoteFile(citekey);
+			const useMarkdown = this.app.vault.getConfig("useMarkdownLinks");
+			const title = this.getTitleForCitekey(citekey);
 
-				let linkText: string;
-				if (useMarkdown) {
-					const uri = encodeURI(
-						this.app.metadataCache.fileToLinktext(file, "", false),
-					);
-					linkText = `[${title}](${uri})`;
-				} else {
-					linkText = `[[${title}]]`;
-				}
+			let linkText: string;
+			if (useMarkdown) {
+				const uri = encodeURI(
+					this.app.metadataCache.fileToLinktext(file, "", false),
+				);
+				linkText = `[${title}](${uri})`;
+			} else {
+				linkText = `[[${title}]]`;
+			}
 
-				this.editor?.replaceSelection(linkText);
-			})
-			.catch(console.error);
+			this.editor?.replaceSelection(linkText);
+		} catch (e) {
+			console.error(e);
+		}
 	}
 
 	/**
