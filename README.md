@@ -1,34 +1,45 @@
 # Citations redux
 
-This is an up-to-date, LLM-free[^LLM] fork of the no-longer maintained [obsidian-citation-plugin](https://github.com/hans/obsidian-citation-plugin):
+This is an up-to-date, LLM-free fork of the no-longer maintained [Citations](https://community.obsidian.md/plugins/obsidian-citation-plugin):
 An [Obsidian](https://obsidian.md) plugin which integrates your academic reference manager with the Obsidian editing experience.
 
-[^LLM]: Unfortunately, I cannot guarantee the sanctity of upstream dependencies.
+![Demo of the "Open literature note" modal, showing the search term "monoidal" with various results.](Screenshot.png)
 
 The plugin supports reading bibliographies in [BibTeX / BibLaTeX `.bib` format][4] and [CSL-JSON format][1].
 
+## Differences from the original plugin
+
+- We use native Obsidian features to watch for file changes &c., so this version supports mobile.
+- We use a template file for literature notes rather than a textarea in the settings pane.
+- We do not have keybindings for any commands by default.
+  You can set them however you like, or use the command pane instead.
+
 ## Setup
 
-You can install this plugin via the Obsidian "Third-party plugin interface." It requires Obsidian 0.9.20 or higher.
+This plugin requires Obsidian 1.13.0 or higher.
 
 Once the plugin is installed, you must provide it with a bibliography file:
 
 - If you use **Zotero** with [Better BibTeX][2]:
   - Select a collection in Zotero's left sidebar that you want to export.
-  - Click `File` -> `Export library ...`. Select `Better BibLaTeX` or `Better CSL JSON` as the format. (We recommend using the BibLaTeX export unless you experience performance issues. The BibLaTeX format includes more information that you can reference from Obsidian, such as associated PDF attachments, but loads more slowly than the JSON export.)
-  - You can optionally choose "Keep updated" to automatically re-export the collection -- this is recommended!
-- If you use other reference managers, check their documentation for BibLaTeX or CSL-JSON export support. We plan to officially support other managers in the future.
+  - Click `File` -> `Export library ...`. Select `Better BibLaTeX` or `Better CSL JSON` as the format,
+    and make sure the export location is within your vault.
+    We recommend using the BibLaTeX export unless you experience performance issues.
+    The BibLaTeX format includes more information that you can reference from Obsidian, such as associated PDF attachments, but loads more slowly than the JSON export.
+  - You can optionally choose "Keep updated" to automatically re-export the collection --- this is recommended!
+- If you use other reference managers, check their documentation for BibLaTeX or CSL-JSON export support.
 
-Now open the Obsidian preferences and view the "Citations" tab. Paste the path to the exported file (`.bib` or `.json`, depending on the format you chose) in the text field labeled "Citation export path." After closing the settings dialog, you should now be able to search your references from within Obsidian!
+Now open the Obsidian preferences and view the "Citations redux" tab.
+Set the "Citation database" option to the file you exported, and set "Database format" appropriately.
 
 ## Usage
 
-The plugin offers four simple features at the moment:
+The plugin offers four simple features:
 
-1. **Open literature note** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd>): automatically create or open a literature note for a particular reference. The title, folder, and initial content of the note can be configured in the plugin settings.
-2. **Insert literature note reference** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>): insert a link to the literature note corresponding to a particular reference.
-3. **Insert literature note content in the current pane** (no hotkey by default): insert content describing a particular reference into the current pane. (This can be useful for updating literature notes you already have but which are missing reference information.)
-4. **Insert Markdown citation** (no hotkey by default): insert a [Pandoc-style citation][3] for a particular reference. (The exact format of the citation can be configured in the plugin settings.)
+1. **Open literature note**: automatically create or open a literature note for a particular reference. The title, folder, and initial content of the note can be configured in the plugin settings.
+2. **Insert literature note reference**: insert a link to the literature note corresponding to a particular reference.
+3. **Insert literature note content in the current pane**: insert content describing a particular reference into the current pane. (This can be useful for updating literature notes you already have but which are missing reference information.)
+4. **Insert Markdown citation**: insert a [Pandoc-style citation][3] for a particular reference. (The exact format of the citation can be configured in the plugin settings.)
 
 ### Templates
 
